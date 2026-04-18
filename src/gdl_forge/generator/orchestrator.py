@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import os
 import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from gdl_forge.config import resolve_lp_converter
 from gdl_forge.datamodel.loader import load_library
-from gdl_forge.datamodel.schema import Library, Part
+from gdl_forge.datamodel.schema import Library, Part, System
 from gdl_forge.generator.xml_writer import write_part_xml
 from gdl_forge.template.renderer import render_template
 from gdl_forge.xmlconverter.wrapper import LPConverterError, convert_xml_to_gsm
@@ -42,6 +44,27 @@ def _pick_template(templates_dir: Path, part: Part) -> Path:
     return templates_dir / f"{part.typ.lower()}.gdl.j2"
 
 
+def _build_one_part(
+    name: str,
+    template_path: Path,
+    part: Part,
+    system: System,
+    xml_dir: Path,
+    gsm_dir: Path,
+    lp_converter: Path,
+) -> Path:
+    """Worker — top-level so ThreadPoolExecutor can reference it cleanly."""
+    rendered = render_template(template_path, part=part, system=system)
+    xml_path = xml_dir / f"{name}.xml"
+    write_part_xml(
+        out_path=xml_path,
+        name=name,
+        guid=_part_guid(name),
+        scripts={"3D": rendered},
+    )
+    return convert_xml_to_gsm(xml_path, gsm_dir, lp_converter=lp_converter)
+
+
 def build_library(library_dir: Path, out_dir: Path) -> BuildResults:
     library = load_library(library_dir)
     templates_dir = library_dir / "templates"
@@ -50,23 +73,24 @@ def build_library(library_dir: Path, out_dir: Path) -> BuildResults:
     xml_dir.mkdir(parents=True, exist_ok=True)
     gsm_dir.mkdir(parents=True, exist_ok=True)
     lp_converter = resolve_lp_converter()
+    max_workers = max(1, (os.cpu_count() or 2) - 1)
 
     results = BuildResults()
-    for part in library.parts:
-        name = _part_name(library, part)
-        try:
+    futures: dict = {}
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        for part in library.parts:
+            name = _part_name(library, part)
             template_path = _pick_template(templates_dir, part)
             system = library.systems[part.system]
-            rendered = render_template(template_path, part=part, system=system)
-            xml_path = xml_dir / f"{name}.xml"
-            write_part_xml(
-                out_path=xml_path,
-                name=name,
-                guid=_part_guid(name),
-                scripts={"3D": rendered},
+            fut = pool.submit(
+                _build_one_part,
+                name, template_path, part, system, xml_dir, gsm_dir, lp_converter,
             )
-            gsm_path = convert_xml_to_gsm(xml_path, gsm_dir, lp_converter=lp_converter)
-            results.succeeded.append(gsm_path)
-        except (FileNotFoundError, LPConverterError, Exception) as exc:
-            results.failed.append((name, str(exc)))
+            futures[fut] = name
+        for fut in as_completed(futures):
+            name = futures[fut]
+            try:
+                results.succeeded.append(fut.result())
+            except Exception as exc:
+                results.failed.append((name, str(exc)))
     return results
