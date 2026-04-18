@@ -1,7 +1,7 @@
 """Subprocess wrapper for LP_XMLConverter.
 
-Note: the exact subcommand (``x2l``, ``l2s``, ...) varies by Archicad version.
-We default to ``x2l`` with ``-img`` and revise after empirical testing.
+Uses the ``xml2libpart`` subcommand (alias ``x2l``) to convert a single XML
+file to a ``.gsm`` library part. Verified against LP_XMLConverter 29.0.0.
 """
 
 from __future__ import annotations
@@ -21,8 +21,28 @@ def convert_xml_to_gsm(
     lp_converter: Path,
     timeout: int = 30,
 ) -> Path:
+    """Convert a single XML library-part file to a .gsm file.
+
+    Parameters
+    ----------
+    xml_path:
+        Path to the source ``.xml`` file.
+    out_dir:
+        Directory where the output ``.gsm`` will be written.
+    lp_converter:
+        Path to the ``LP_XMLConverter.exe`` binary.
+    timeout:
+        Subprocess timeout in seconds.
+
+    Returns
+    -------
+    Path
+        Path to the produced ``.gsm`` file.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
-    cmd = [str(lp_converter), "x2l", "-img", str(xml_path), str(out_dir)]
+    gsm_path = out_dir / f"{xml_path.stem}.gsm"
+    # xml2libpart: single-file conversion (XML -> GSM)
+    cmd = [str(lp_converter), "xml2libpart", str(xml_path), str(gsm_path)]
 
     try:
         result = subprocess.run(
@@ -34,7 +54,6 @@ def convert_xml_to_gsm(
     if result.returncode != 0:
         raise LPConverterError(f"LP_XMLConverter failed for {xml_path.name}: {result.stderr.strip()}")
 
-    gsm_path = out_dir / f"{xml_path.stem}.gsm"
     if not gsm_path.exists():
         raise LPConverterError(f"LP_XMLConverter returned 0 but {gsm_path.name} missing")
     return gsm_path

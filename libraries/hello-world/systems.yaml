@@ -1,0 +1,10 @@
+library:
+  name: hello-world
+  version: 0.1.0
+  language: en
+
+systems:
+  Block:
+    material: Generic
+    color: grey
+    dn_reihe: [100]

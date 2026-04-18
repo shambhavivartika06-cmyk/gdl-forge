@@ -1,0 +1,72 @@
+"""Coordinate load -> render -> xml -> convert."""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from gdl_forge.config import resolve_lp_converter
+from gdl_forge.datamodel.loader import load_library
+from gdl_forge.datamodel.schema import Library, Part
+from gdl_forge.generator.xml_writer import write_part_xml
+from gdl_forge.template.renderer import render_template
+from gdl_forge.xmlconverter.wrapper import LPConverterError, convert_xml_to_gsm
+
+FORGE_GUID_NAMESPACE = uuid.UUID("8b5f5e3b-5f6d-4d1a-8e2a-1c7e5d0a9f10")
+
+
+@dataclass
+class BuildResults:
+    succeeded: list[Path] = field(default_factory=list)
+    failed: list[tuple[str, str]] = field(default_factory=list)
+    lcf_path: Path | None = None
+
+
+def _part_name(library: Library, part: Part) -> str:
+    bits = [library.name, part.system, part.typ]
+    if part.dn_haupt is not None:
+        bits.append(f"DN{part.dn_haupt}")
+    if part.dn_abzweig is not None:
+        bits.append(f"DN{part.dn_abzweig}")
+    if part.winkel is not None:
+        bits.append(f"{int(part.winkel)}deg" if part.winkel.is_integer() else f"{part.winkel}deg")
+    return "_".join(bits)
+
+
+def _part_guid(name: str) -> str:
+    return str(uuid.uuid5(FORGE_GUID_NAMESPACE, name))
+
+
+def _pick_template(templates_dir: Path, part: Part) -> Path:
+    return templates_dir / f"{part.typ.lower()}.gdl.j2"
+
+
+def build_library(library_dir: Path, out_dir: Path) -> BuildResults:
+    library = load_library(library_dir)
+    templates_dir = library_dir / "templates"
+    xml_dir = out_dir / ".tmp" / "xml"
+    gsm_dir = out_dir / "gsm"
+    xml_dir.mkdir(parents=True, exist_ok=True)
+    gsm_dir.mkdir(parents=True, exist_ok=True)
+    lp_converter = resolve_lp_converter()
+
+    results = BuildResults()
+    for part in library.parts:
+        name = _part_name(library, part)
+        try:
+            template_path = _pick_template(templates_dir, part)
+            system = library.systems[part.system]
+            rendered = render_template(template_path, part=part, system=system)
+            xml_path = xml_dir / f"{name}.xml"
+            write_part_xml(
+                out_path=xml_path,
+                name=name,
+                guid=_part_guid(name),
+                scripts={"3D": rendered},
+            )
+            gsm_path = convert_xml_to_gsm(xml_path, gsm_dir, lp_converter=lp_converter)
+            results.succeeded.append(gsm_path)
+        except (FileNotFoundError, LPConverterError, Exception) as exc:
+            results.failed.append((name, str(exc)))
+    return results
