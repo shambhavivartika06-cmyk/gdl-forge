@@ -11,6 +11,7 @@ from pathlib import Path
 from gdl_forge.config import resolve_lp_converter
 from gdl_forge.datamodel.loader import load_library
 from gdl_forge.datamodel.schema import Library, Part, System
+from gdl_forge.generator.packager import PackagerError, package_lcf
 from gdl_forge.generator.xml_writer import write_part_xml
 from gdl_forge.template.renderer import render_template
 from gdl_forge.xmlconverter.wrapper import LPConverterError, convert_xml_to_gsm
@@ -65,7 +66,7 @@ def _build_one_part(
     return convert_xml_to_gsm(xml_path, gsm_dir, lp_converter=lp_converter)
 
 
-def build_library(library_dir: Path, out_dir: Path) -> BuildResults:
+def build_library(library_dir: Path, out_dir: Path, *, lcf_name: str | None = None) -> BuildResults:
     library = load_library(library_dir)
     templates_dir = library_dir / "templates"
     xml_dir = out_dir / ".tmp" / "xml"
@@ -93,4 +94,11 @@ def build_library(library_dir: Path, out_dir: Path) -> BuildResults:
                 results.succeeded.append(fut.result())
             except Exception as exc:
                 results.failed.append((name, str(exc)))
+    if lcf_name and results.succeeded:
+        lcf_path = out_dir / f"{lcf_name}.lcf"
+        try:
+            package_lcf(gsm_dir, lcf_path, lp_converter=lp_converter)
+            results.lcf_path = lcf_path
+        except PackagerError as exc:
+            results.failed.append((lcf_name, f"LCF packaging: {exc}"))
     return results

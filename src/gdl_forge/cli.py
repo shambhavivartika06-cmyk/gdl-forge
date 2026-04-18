@@ -56,6 +56,7 @@ def build(
     library_path: Path = typer.Argument(..., exists=True, file_okay=False, dir_okay=True),
     out: Path = typer.Option(Path("dist"), "--out", "-o"),
     skip_validation: bool = typer.Option(False, "--skip-validation"),
+    lcf: str | None = typer.Option(None, "--lcf", help="Bundle results into out/<name>.lcf"),
 ) -> None:
     """Build a library: validate then render and generate .gsm."""
     if not skip_validation:
@@ -71,12 +72,14 @@ def build(
                 raise typer.Exit(code=1)
 
     console.print(f"[bold]Building[/bold] {library_path}[bold] -> [/bold]{out}")
-    results = build_library(library_path, out)
+    results = build_library(library_path, out, lcf_name=lcf)
     console.print(
         f"[green]OK {len(results.succeeded)}[/green] / [red]FAIL {len(results.failed)}[/red]"
     )
     for name, reason in results.failed:
         console.print(f"  [red]FAIL[/red] {name}: {reason}")
+    if results.lcf_path:
+        console.print(f"[green]Packaged -> {results.lcf_path}[/green]")
     if results.failed:
         raise typer.Exit(code=1)
 
