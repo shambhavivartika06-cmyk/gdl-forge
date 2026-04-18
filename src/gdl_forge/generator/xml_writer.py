@@ -2,12 +2,27 @@
 
 Canonical form understood by LP_XMLConverter (verified empirically against
 LP_XMLConverter 29.0.0). Root element is ``<Symbol>`` with required
-``<Ancestry>`` and ``<ParamSection>`` children, plus ``<Script_3D>`` etc.
+``<Ancestry>``, ``<ParamSection>`` children, plus ``<Script_3D>`` etc.
+
+Ancestry MainGUIDs identify the subtype chain. For a generic placeable
+Object, the minimum chain is:
+  1. Library Part Root: F938E33A-329D-4A36-BE3E-85E126820996
+  2. Model Element / Object subtype: 103E8D2C-8230-42E1-9597-46F84CCE28C0
+
+Without this chain, Archicad accepts the binary but does not classify the
+part as a placeable Object — it appears in the Library Manager tree but
+cannot be selected in Object-Settings.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
+
+# Default ancestry for a placeable Object subtype.
+_DEFAULT_ANCESTRY_GUIDS: tuple[str, ...] = (
+    "F938E33A-329D-4A36-BE3E-85E126820996",
+    "103E8D2C-8230-42E1-9597-46F84CCE28C0",
+)
 
 # Minimal ParamSection template — required by LP_XMLConverter even for objects
 # that declare no custom parameters.
@@ -62,6 +77,7 @@ def write_part_xml(
     name: str,
     guid: str,
     scripts: dict[str, str],
+    ancestry_guids: tuple[str, ...] = _DEFAULT_ANCESTRY_GUIDS,
 ) -> None:
     """Write a canonical LP_XMLConverter-compatible XML file.
 
@@ -94,11 +110,16 @@ def write_part_xml(
     guid_upper = guid.upper()
     scripts_xml = "\n".join(script_sections)
 
+    ancestry_lines = "\n".join(f"  <MainGUID>{g.upper()}</MainGUID>" for g in ancestry_guids)
+
     xml = f"""\
 <?xml version="1.0" encoding="UTF-8"?>
 <Symbol IsArchivable="false" IsPlaceable="true" MainGUID="{guid_upper}" MigrationValue="Normal" Owner="0" Signature="0" Version="46">
 <Ancestry SectVersion="1" SectionFlags="0" SubIdent="0" Template="false">
+{ancestry_lines}
 </Ancestry>
+<CalledMacros SectVersion="2" SectionFlags="0" SubIdent="0">
+</CalledMacros>
 {_PARAM_SECTION}
 {scripts_xml}
 </Symbol>
