@@ -1,0 +1,74 @@
+rules:
+  - id: liegend-bogen-max-45
+    when:
+      all:
+        - field: einbaulage
+          equals: liegend
+        - field: typ
+          equals: Bogen
+    assert:
+      field: winkel
+      lte: 45
+    norm: "DIN 1986-100:2016-12 Para 8.2.3 - Grund-/Sammelleitungen nur Boegen <= 45 Grad"
+    level: error
+
+  - id: liegend-abzweig-max-45
+    when:
+      all:
+        - field: einbaulage
+          equals: liegend
+        - field: typ
+          equals: Abzweig
+    assert:
+      field: winkel
+      lte: 45
+    norm: "DIN 1986-100:2016-12 - liegende Abzweige <= 45 Grad"
+    level: error
+
+  - id: fallleitung-dn70-abzweig-steil
+    when:
+      all:
+        - field: typ
+          equals: Abzweig
+        - field: einbaulage
+          equals: fallend
+        - field: dn_abzweig
+          lte: 70
+    assert:
+      field: winkel
+      gte: 86
+    norm: "DIN 1986-100:2016-12 - Fallleitungsanschluss <= DN 70 erfordert (88 +/- 2) Grad"
+    level: error
+
+  - id: doppelabzweig-gleiche-dn
+    when:
+      field: typ
+      equals: Doppelabzweig
+    assert:
+      all:
+        - field: dn_haupt
+          is_null: false
+        - field: dn_abzweig
+          is_null: false
+    norm: "DIN 1986-100:2016-12 Aenderung 2016 - Doppelabzweige brauchen beide DN"
+    level: error
+
+  - id: doppelabzweig-liegend-verboten
+    when:
+      field: typ
+      equals: Doppelabzweig
+    assert:
+      field: einbaulage
+      not_equals: liegend
+    norm: "DIN 1986-100:2016-12 - Doppelabzweige liegend unzulaessig"
+    level: error
+
+  - id: marktuebliche-winkel
+    when:
+      field: typ
+      equals: Bogen
+    assert:
+      field: winkel
+      in: [15, 30, 45, 67, 87, 88]
+    norm: "Marktrealitaet HT/KG/SML - diese Winkel sind verfuegbar"
+    level: error
