@@ -1,7 +1,7 @@
 """Bundle compiled .gsm files into a .lcf via LP_XMLConverter.
 
-Subcommand ``createcontainer`` is a placeholder - revise empirically when
-we actually invoke the real binary (Task 17 or later).
+LP_XMLConverter syntax (verified against AC 29 build 3200):
+    createcontainer LCF [-compress level] LIBRARY_FOLDER [...]
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ def package_lcf(
     timeout: int = 120,
 ) -> Path:
     out_lcf.parent.mkdir(parents=True, exist_ok=True)
-    cmd = [str(lp_converter), "createcontainer", str(gsm_dir), str(out_lcf)]
+    cmd = [str(lp_converter), "createcontainer", str(out_lcf), str(gsm_dir)]
     try:
         result = subprocess.run(
             cmd, capture_output=True, text=True, timeout=timeout, check=False
