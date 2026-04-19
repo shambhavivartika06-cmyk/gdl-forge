@@ -112,9 +112,14 @@ def write_part_xml(
 
     ancestry_lines = "\n".join(f"  <MainGUID>{g.upper()}</MainGUID>" for g in ancestry_guids)
 
+    symbol_open = (
+        f'<Symbol IsArchivable="false" IsPlaceable="true" MainGUID="{guid_upper}" '
+        f'MigrationValue="Normal" Owner="0" Signature="0" Version="46">'
+    )
+
     xml = f"""\
 <?xml version="1.0" encoding="UTF-8"?>
-<Symbol IsArchivable="false" IsPlaceable="true" MainGUID="{guid_upper}" MigrationValue="Normal" Owner="0" Signature="0" Version="46">
+{symbol_open}
 <Ancestry SectVersion="1" SectionFlags="0" SubIdent="0" Template="false">
 {ancestry_lines}
 </Ancestry>

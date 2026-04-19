@@ -14,7 +14,7 @@ from gdl_forge.datamodel.schema import Library, Part, System
 from gdl_forge.generator.packager import PackagerError, package_lcf
 from gdl_forge.generator.xml_writer import write_part_xml
 from gdl_forge.template.renderer import render_template
-from gdl_forge.xmlconverter.wrapper import LPConverterError, convert_xml_to_gsm
+from gdl_forge.xmlconverter.wrapper import convert_xml_to_gsm
 
 FORGE_GUID_NAMESPACE = uuid.UUID("8b5f5e3b-5f6d-4d1a-8e2a-1c7e5d0a9f10")
 

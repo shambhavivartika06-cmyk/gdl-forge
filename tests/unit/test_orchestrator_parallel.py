@@ -12,11 +12,13 @@ def test_build_handles_multiple_parts(tmp_path: Path) -> None:
     (lib / "parts").mkdir(parents=True)
     (lib / "templates").mkdir()
     (lib / "systems.yaml").write_text(
-        "library:\n  name: p\n  version: 0.1.0\nsystems:\n  Block:\n    material: m\n    color: c\n",
+        "library:\n  name: p\n  version: 0.1.0\n"
+        "systems:\n  Block:\n    material: m\n    color: c\n",
         encoding="utf-8",
     )
     (lib / "parts" / "p.csv").write_text(
-        "system,typ,dn_haupt,winkel\nBlock,Block,100,0\nBlock,Block,200,0\nBlock,Block,300,0\n",
+        "system,typ,dn_haupt,winkel\n"
+        "Block,Block,100,0\nBlock,Block,200,0\nBlock,Block,300,0\n",
         encoding="utf-8",
     )
     (lib / "templates" / "block.gdl.j2").write_text(

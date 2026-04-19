@@ -19,7 +19,8 @@ def _default_search_paths() -> list[Path]:
             paths.append(Path(rf"C:\Program Files\GRAPHISOFT\Archicad {v}\LP_XMLConverter.exe"))
     elif system == "Darwin":
         for v in (29, 28, 27):
-            paths.append(Path(f"/Applications/Graphisoft/Archicad {v}.app/Contents/MacOS/LP_XMLConverter"))
+            mac_path = f"/Applications/Graphisoft/Archicad {v}.app/Contents/MacOS/LP_XMLConverter"
+            paths.append(Path(mac_path))
     return paths
 
 

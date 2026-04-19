@@ -29,7 +29,8 @@ def _render_all(library_dir: Path) -> dict[str, str]:
         if part.dn_abzweig is not None:
             bits.append(f"DN{part.dn_abzweig}")
         if part.winkel is not None:
-            bits.append(f"{int(part.winkel)}deg" if part.winkel.is_integer() else f"{part.winkel}deg")
+            wk = part.winkel
+            bits.append(f"{int(wk)}deg" if wk.is_integer() else f"{wk}deg")
         if part.laenge_mm is not None:
             bits.append(f"L{part.laenge_mm}")
         if part.sohle is not None:

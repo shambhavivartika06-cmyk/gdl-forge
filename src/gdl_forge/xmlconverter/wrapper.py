@@ -52,7 +52,9 @@ def convert_xml_to_gsm(
         raise LPConverterError(f"LP_XMLConverter timeout ({timeout}s) for {xml_path.name}") from exc
 
     if result.returncode != 0:
-        raise LPConverterError(f"LP_XMLConverter failed for {xml_path.name}: {result.stderr.strip()}")
+        raise LPConverterError(
+            f"LP_XMLConverter failed for {xml_path.name}: {result.stderr.strip()}"
+        )
 
     if not gsm_path.exists():
         raise LPConverterError(f"LP_XMLConverter returned 0 but {gsm_path.name} missing")

@@ -10,7 +10,8 @@ from gdl_forge.datamodel.loader import LoaderError, load_library
 def _minimal(root: Path) -> None:
     (root / "parts").mkdir()
     (root / "systems.yaml").write_text(
-        "library:\n  name: hello\n  version: 0.1.0\nsystems:\n  Block:\n    material: m\n    color: c\n",
+        "library:\n  name: hello\n  version: 0.1.0\n"
+        "systems:\n  Block:\n    material: m\n    color: c\n",
         encoding="utf-8",
     )
     (root / "parts" / "p.csv").write_text(
@@ -36,7 +37,7 @@ def test_loads_multiple_csvs(tmp_path: Path) -> None:
 
 
 def test_missing_systems_errors(tmp_path: Path) -> None:
-    with pytest.raises(LoaderError, match="systems.yaml"):
+    with pytest.raises(LoaderError, match=r"systems\.yaml"):
         load_library(tmp_path)
 
 

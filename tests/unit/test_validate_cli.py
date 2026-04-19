@@ -10,7 +10,8 @@ from gdl_forge.cli import app
 def _lib_with_violation(root: Path) -> None:
     (root / "parts").mkdir()
     (root / "systems.yaml").write_text(
-        "library:\n  name: demo\n  version: 0.1.0\nsystems:\n  HT:\n    material: PP\n    color: grey\n",
+        "library:\n  name: demo\n  version: 0.1.0\n"
+        "systems:\n  HT:\n    material: PP\n    color: grey\n",
         encoding="utf-8",
     )
     (root / "parts" / "p.csv").write_text(
