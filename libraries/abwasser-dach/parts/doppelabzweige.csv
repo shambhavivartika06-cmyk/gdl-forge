@@ -1,0 +1,4 @@
+system,typ,dn_haupt,dn_abzweig,winkel,einbaulage,sohle,norm_ref
+HT,Doppelabzweig,100,100,87,fallend,zentrisch,DIN 1986-100
+KG,Doppelabzweig,110,110,88,fallend,zentrisch,DIN 1986-100
+SML,Doppelabzweig,100,100,88,fallend,zentrisch,DIN EN 877

@@ -1,0 +1,6 @@
+system,typ,dn_haupt,dn_abzweig,winkel,einbaulage,norm_ref
+HT,Abzweig,100,50,45,liegend,DIN EN 1451
+HT,Abzweig,100,50,87,fallend,DIN EN 1451
+HT,Abzweig,100,70,45,liegend,DIN EN 1451
+KG,Abzweig,110,110,45,liegend,DIN EN 1329
+SML,Abzweig,100,100,45,liegend,DIN EN 877

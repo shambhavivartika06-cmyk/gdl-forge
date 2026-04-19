@@ -1,0 +1,23 @@
+! {{ system_name }}-Doppelabzweig DN{{ dn_haupt }} . {{ winkel }}grad
+! Norm: {{ norm_ref }}
+
+PEN 1
+MATERIAL "{{ system_material }}"
+
+dia = {{ dn_haupt | si_meter }}
+r = dia / 2.0
+angle = {{ winkel }}
+
+CYLIND 2 * dia, r
+
+! Abzweig 1 (links)
+ADD 0, 0, dia
+ROTY -(180 - angle)
+CYLIND dia * 1.5, r
+DEL 2
+
+! Abzweig 2 (rechts)
+ADD 0, 0, dia
+ROTY (180 - angle)
+CYLIND dia * 1.5, r
+DEL 2

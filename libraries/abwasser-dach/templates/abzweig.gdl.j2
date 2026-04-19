@@ -1,0 +1,20 @@
+! {{ system_name }}-Abzweig DN{{ dn_haupt }} x DN{{ dn_abzweig }} . {{ winkel }}grad
+! Norm: {{ norm_ref }}
+
+PEN 1
+MATERIAL "{{ system_material }}"
+
+dia_main = {{ dn_haupt | si_meter }}
+dia_branch = {{ dn_abzweig | si_meter }}
+r_main = dia_main / 2.0
+r_branch = dia_branch / 2.0
+angle = {{ winkel }}
+
+! Hauptrohr
+CYLIND 2 * dia_main, r_main
+
+! Abzweig
+ADD 0, 0, dia_main
+ROTY -(180 - angle)
+CYLIND dia_main * 1.5, r_branch
+DEL 2
