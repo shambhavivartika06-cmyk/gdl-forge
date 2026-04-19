@@ -1,0 +1,23 @@
+! HT-Doppelabzweig DN100 . 87.0grad
+! Norm: DIN 1986-100
+
+PEN 1
+MATERIAL "Polypropylen"
+
+dia = 0.1
+r = dia / 2.0
+angle = 87.0
+
+CYLIND 2 * dia, r
+
+! Abzweig 1 (links)
+ADD 0, 0, dia
+ROTY -(180 - angle)
+CYLIND dia * 1.5, r
+DEL 2
+
+! Abzweig 2 (rechts)
+ADD 0, 0, dia
+ROTY (180 - angle)
+CYLIND dia * 1.5, r
+DEL 2

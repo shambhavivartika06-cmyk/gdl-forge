@@ -1,0 +1,14 @@
+! KG-Bogen DN110 . 45.0grad
+! Norm: DIN EN 1329 . Einbaulage: liegend
+
+PEN 1
+MATERIAL "PVC-U"
+
+dia = 0.11
+r_out = dia / 2.0
+r_bend = 1.5 * dia
+angle = 45.0
+
+! ELBOW: dedicated rohrbogen primitive
+! r1 = bend radius (axis-to-axis), alpha = opening angle, r2 = cross-section radius
+ELBOW r_bend, angle, r_out

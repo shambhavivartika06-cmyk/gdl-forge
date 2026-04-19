@@ -1,0 +1,12 @@
+! SML-Rohr DN100 . L=1000mm
+! Norm: DIN EN 877
+
+PEN 1
+MATERIAL "Gusseisen"
+
+dia = 0.1
+len_m = 1.0
+r_out = dia / 2.0
+
+! Vereinfachtes Rohr (v1): einwandiger Zylinder
+CYLIND len_m, r_out

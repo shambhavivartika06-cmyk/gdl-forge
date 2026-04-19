@@ -29,8 +29,16 @@ def _render_all(library_dir: Path) -> dict[str, str]:
         if part.dn_abzweig is not None:
             bits.append(f"DN{part.dn_abzweig}")
         if part.winkel is not None:
-            bits.append(f"{part.winkel}deg")
+            bits.append(f"{int(part.winkel)}deg" if part.winkel.is_integer() else f"{part.winkel}deg")
+        if part.laenge_mm is not None:
+            bits.append(f"L{part.laenge_mm}")
+        if part.sohle is not None:
+            bits.append(part.sohle)
+        if part.einbaulage is not None:
+            bits.append(part.einbaulage)
         key = "_".join(bits)
+        if key in rendered:
+            raise ValueError(f"golden key collision: {key}")
         rendered[key] = render_template(template_path, part=part, system=system)
     return rendered
 
@@ -56,3 +64,7 @@ def _compare(library_name: str, update: bool) -> None:
 
 def test_hello_world_golden(update_golden: bool) -> None:
     _compare("hello-world", update_golden)
+
+
+def test_abwasser_dach_golden(update_golden: bool) -> None:
+    _compare("abwasser-dach", update_golden)

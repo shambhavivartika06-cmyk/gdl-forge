@@ -1,0 +1,23 @@
+! SML-Doppelabzweig DN100 . 88.0grad
+! Norm: DIN EN 877
+
+PEN 1
+MATERIAL "Gusseisen"
+
+dia = 0.1
+r = dia / 2.0
+angle = 88.0
+
+CYLIND 2 * dia, r
+
+! Abzweig 1 (links)
+ADD 0, 0, dia
+ROTY -(180 - angle)
+CYLIND dia * 1.5, r
+DEL 2
+
+! Abzweig 2 (rechts)
+ADD 0, 0, dia
+ROTY (180 - angle)
+CYLIND dia * 1.5, r
+DEL 2

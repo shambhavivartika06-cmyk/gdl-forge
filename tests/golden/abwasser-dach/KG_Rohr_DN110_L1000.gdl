@@ -1,0 +1,12 @@
+! KG-Rohr DN110 . L=1000mm
+! Norm: DIN EN 1329
+
+PEN 1
+MATERIAL "PVC-U"
+
+dia = 0.11
+len_m = 1.0
+r_out = dia / 2.0
+
+! Vereinfachtes Rohr (v1): einwandiger Zylinder
+CYLIND len_m, r_out

@@ -1,0 +1,20 @@
+! SML-Abzweig DN100 x DN100 . 45.0grad
+! Norm: DIN EN 877
+
+PEN 1
+MATERIAL "Gusseisen"
+
+dia_main = 0.1
+dia_branch = 0.1
+r_main = dia_main / 2.0
+r_branch = dia_branch / 2.0
+angle = 45.0
+
+! Hauptrohr
+CYLIND 2 * dia_main, r_main
+
+! Abzweig
+ADD 0, 0, dia_main
+ROTY -(180 - angle)
+CYLIND dia_main * 1.5, r_branch
+DEL 2

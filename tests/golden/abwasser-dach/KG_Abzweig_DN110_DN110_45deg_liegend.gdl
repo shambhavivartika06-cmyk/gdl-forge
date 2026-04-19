@@ -1,0 +1,20 @@
+! KG-Abzweig DN110 x DN110 . 45.0grad
+! Norm: DIN EN 1329
+
+PEN 1
+MATERIAL "PVC-U"
+
+dia_main = 0.11
+dia_branch = 0.11
+r_main = dia_main / 2.0
+r_branch = dia_branch / 2.0
+angle = 45.0
+
+! Hauptrohr
+CYLIND 2 * dia_main, r_main
+
+! Abzweig
+ADD 0, 0, dia_main
+ROTY -(180 - angle)
+CYLIND dia_main * 1.5, r_branch
+DEL 2
