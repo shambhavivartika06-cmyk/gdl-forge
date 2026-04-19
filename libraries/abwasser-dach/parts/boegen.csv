@@ -1,0 +1,6 @@
+system,typ,dn_haupt,winkel,einbaulage,norm_ref
+HT,Bogen,100,15,liegend,DIN EN 1451
+HT,Bogen,100,30,liegend,DIN EN 1451
+HT,Bogen,100,45,liegend,DIN EN 1451
+HT,Bogen,100,87,fallend,DIN EN 1451
+KG,Bogen,110,45,liegend,DIN EN 1329

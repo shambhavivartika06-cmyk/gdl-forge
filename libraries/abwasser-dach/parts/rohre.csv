@@ -1,0 +1,6 @@
+system,typ,dn_haupt,laenge_mm,norm_ref
+HT,Rohr,100,500,DIN EN 1451
+HT,Rohr,100,1000,DIN EN 1451
+KG,Rohr,110,1000,DIN EN 1329
+KG,Rohr,160,1000,DIN EN 1329
+SML,Rohr,100,1000,DIN EN 877

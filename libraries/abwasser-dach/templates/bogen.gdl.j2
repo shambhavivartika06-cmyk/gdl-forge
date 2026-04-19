@@ -1,0 +1,14 @@
+! {{ system_name }}-Bogen DN{{ dn_haupt }} . {{ winkel }}grad
+! Norm: {{ norm_ref }} . Einbaulage: {{ einbaulage }}
+
+PEN 1
+MATERIAL "{{ system_material }}"
+
+dia = {{ dn_haupt | si_meter }}
+r_out = dia / 2.0
+r_bend = 1.5 * dia
+angle = {{ winkel }}
+
+! ELBOW: dedicated rohrbogen primitive
+! r1 = bend radius (axis-to-axis), alpha = opening angle, r2 = cross-section radius
+ELBOW r_bend, angle, r_out

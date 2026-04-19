@@ -1,0 +1,12 @@
+! {{ system_name }}-Rohr DN{{ dn_haupt }} . L={{ laenge_mm }}mm
+! Norm: {{ norm_ref }}
+
+PEN 1
+MATERIAL "{{ system_material }}"
+
+dia = {{ dn_haupt | si_meter }}
+len_m = {{ laenge_mm | si_meter }}
+r_out = dia / 2.0
+
+! Vereinfachtes Rohr (v1): einwandiger Zylinder
+CYLIND len_m, r_out
