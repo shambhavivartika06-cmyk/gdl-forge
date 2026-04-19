@@ -56,6 +56,13 @@ def _pick_template(templates_dir: Path, part: Part) -> Path:
     return templates_dir / f"{part.typ.lower()}.gdl.j2"
 
 
+# Default 2D script: project the 3D body axonometrically.
+# Mode 3 = symbolic with hidden lines, angle 270 = top-down, mask 2 = visible+hidden.
+# Without a 2D script Archicad shows a generic placeholder thumbnail and an empty
+# floor-plan symbol. PROJECT2 derives both automatically from the 3D geometry.
+_DEFAULT_2D_SCRIPT = "PROJECT2 3, 270, 2"
+
+
 def _build_one_part(
     name: str,
     template_path: Path,
@@ -72,7 +79,7 @@ def _build_one_part(
         out_path=xml_path,
         name=name,
         guid=_part_guid(name),
-        scripts={"3D": rendered},
+        scripts={"3D": rendered, "2D": _DEFAULT_2D_SCRIPT},
     )
     return convert_xml_to_gsm(xml_path, gsm_dir, lp_converter=lp_converter)
 
