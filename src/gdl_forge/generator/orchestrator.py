@@ -26,7 +26,12 @@ class BuildResults:
     lcf_path: Path | None = None
 
 
-def _part_name(library: Library, part: Part) -> str:
+def part_name(library: Library, part: Part) -> str:
+    """Build a unique, human-readable identifier for a part.
+
+    Includes every distinguishing field so two parts that differ only in length,
+    sohle, einbaulage etc. get distinct names — and therefore distinct uuid5 GUIDs.
+    """
     bits = [library.name, part.system, part.typ]
     if part.dn_haupt is not None:
         bits.append(f"DN{part.dn_haupt}")
@@ -34,6 +39,12 @@ def _part_name(library: Library, part: Part) -> str:
         bits.append(f"DN{part.dn_abzweig}")
     if part.winkel is not None:
         bits.append(f"{int(part.winkel)}deg" if part.winkel.is_integer() else f"{part.winkel}deg")
+    if part.laenge_mm is not None:
+        bits.append(f"L{part.laenge_mm}")
+    if part.sohle is not None:
+        bits.append(part.sohle)
+    if part.einbaulage is not None:
+        bits.append(part.einbaulage)
     return "_".join(bits)
 
 
@@ -80,7 +91,7 @@ def build_library(library_dir: Path, out_dir: Path, *, lcf_name: str | None = No
     futures: dict = {}
     with ThreadPoolExecutor(max_workers=max_workers) as pool:
         for part in library.parts:
-            name = _part_name(library, part)
+            name = part_name(library, part)
             template_path = _pick_template(templates_dir, part)
             system = library.systems[part.system]
             fut = pool.submit(

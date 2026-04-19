@@ -8,7 +8,7 @@ import typer
 from rich.console import Console
 
 from gdl_forge.datamodel.loader import load_library
-from gdl_forge.generator.orchestrator import build_library
+from gdl_forge.generator.orchestrator import build_library, part_name
 from gdl_forge.template.renderer import render_template
 from gdl_forge.validation.validator import check_part, load_rules
 
@@ -99,12 +99,8 @@ def render(
         template_path = templates_dir / f"{part.typ.lower()}.gdl.j2"
         system = library.systems[part.system]
         rendered = render_template(template_path, part=part, system=system)
-        bits = [part.system, part.typ]
-        if part.dn_haupt is not None:
-            bits.append(f"DN{part.dn_haupt}")
-        if part.winkel is not None:
-            bits.append(f"{part.winkel}deg")
-        (out / ("_".join(bits) + ".gdl")).write_text(rendered, encoding="utf-8")
+        name = part_name(library, part)
+        (out / f"{name}.gdl").write_text(rendered, encoding="utf-8")
         count += 1
     console.print(f"[green]Rendered {count} parts[/green] -> {out}")
 
