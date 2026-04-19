@@ -6,7 +6,7 @@ LP_XMLConverter 29.0.0). Root element is ``<Symbol>`` with required
 
 Ancestry MainGUIDs identify the subtype chain. For a generic placeable
 Object, the minimum chain is:
-  1. Library Part Root: F938E33A-329D-4A36-BE3E-85E126820996
+  1. Library Part Root: F93E833A-329D-4A36-BE3E-85E126820996
   2. Model Element / Object subtype: 103E8D2C-8230-42E1-9597-46F84CCE28C0
 
 Without this chain, Archicad accepts the binary but does not classify the
